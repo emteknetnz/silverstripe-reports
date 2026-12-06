@@ -1,0 +1,7 @@
+---
+Name: reports-rest-admin
+---
+SilverStripe\Admin\Api\MenuBuilder:
+  component_sections:
+    SilverStripe\Reports\ReportAdmin:
+      component: ReportScreen
