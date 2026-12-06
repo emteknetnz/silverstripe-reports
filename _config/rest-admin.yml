@@ -5,3 +5,8 @@ SilverStripe\Admin\Api\MenuBuilder:
   component_sections:
     SilverStripe\Reports\ReportAdmin:
       component: ReportScreen
+SilverStripe\Admin\Api\ApiController:
+  resource_handlers:
+    - module: reports
+      name: reports
+      handler: SilverStripe\Reports\Api\ReportHandler

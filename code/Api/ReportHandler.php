@@ -2,10 +2,14 @@
 
 namespace SilverStripe\Reports\Api;
 
+use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\ApiException;
 use SilverStripe\Admin\Api\RecordLister;
+use SilverStripe\Admin\Api\RecordResolver;
+use SilverStripe\Admin\Api\ResourceHandler;
 use SilverStripe\Admin\Api\ServedSchemaFactory;
 use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Control\RequestHandler;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Forms\FieldList;
@@ -19,9 +23,31 @@ use SilverStripe\Versioned\Versioned;
 /**
  * Serves reports, which are not DataObjects, so the served-class registry cannot hold them.
  */
-class ReportHandler
+class ReportHandler implements ResourceHandler
 {
     use Injectable;
+
+    public function handleApiRequest(HTTPRequest $request, string $rest, ApiController $controller): HTTPResponse
+    {
+        $parts = $rest === '' ? [] : explode('/', $rest);
+        $name = $parts[0] ?? '';
+        $method = $request->httpMethod();
+        if ($method === 'GET' && !$parts) {
+            return $controller->jsonSuccess(200, $this->list())->addHeader('Cache-Control', 'private');
+        }
+        if ($method === 'GET' && count($parts) === 1) {
+            return $controller->jsonSuccess(200, $this->read($name, $controller))
+                ->addHeader('Cache-Control', 'private');
+        }
+        if ($method === 'GET' && count($parts) === 2 && $parts[1] === 'rows') {
+            return $controller->jsonSuccess(200, $this->listRows($request, $name))
+                ->addHeader('Cache-Control', 'private');
+        }
+        if ($method === 'POST' && count($parts) === 1) {
+            return $this->createExportResponse($request, $name, $controller);
+        }
+        throw RecordResolver::singleton()->createNotFound();
+    }
 
     public function list(): array
     {
@@ -108,6 +134,26 @@ class ReportHandler
         $csv = stream_get_contents($handle);
         fclose($handle);
         return [$name . '.csv', $csv];
+    }
+
+    /**
+     * The one answer that is a file instead of JSON. The URL segment is <name>:export.
+     */
+    private function createExportResponse(
+        HTTPRequest $request,
+        string $segment,
+        ApiController $controller
+    ): HTTPResponse {
+        [$name, $action] = array_pad(explode(':', $segment, 2), 2, '');
+        if ($action !== 'export') {
+            throw RecordResolver::singleton()->createNotFound();
+        }
+        [$fileName, $csv] = $this->createExport($controller->parseJsonBody($request, true), $name);
+        return $controller->getResponse()
+            ->addHeader('Content-Type', 'text/csv; charset=utf-8')
+            ->addHeader('Content-Disposition', 'attachment; filename="' . $fileName . '"')
+            ->addHeader('Cache-Control', 'private')
+            ->setBody($csv);
     }
 
     private function resolveReport(string $name): Report
