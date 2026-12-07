@@ -76,7 +76,7 @@ class ReportHandler implements ResourceHandler
             $form = Form::create($controller, 'ReportFilter', $parameterFields, FieldList::create());
             $form->disableSecurityToken();
             $filterSchema = ServedSchemaFactory::singleton()
-                ->createSchema($form, 'schema,state', 'reports/reports/' . $name);
+                ->createSchema($form, 'reports/reports/' . $name);
         }
         return [
             'name' => $name,
