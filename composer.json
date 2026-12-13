@@ -45,8 +45,7 @@
     "autoload": {
         "psr-4": {
             "SilverStripe\\Reports\\": "code/",
-            "SilverStripe\\Reports\\Tests\\": "tests/php/",
-            "SilverStripe\\Reports\\Tests\\Behat\\Context\\": "tests/behat/src/"
+            "SilverStripe\\Reports\\Tests\\": "tests/php/"
         }
     },
     "minimum-stability": "dev",

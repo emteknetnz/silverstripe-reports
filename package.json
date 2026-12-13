@@ -5,12 +5,6 @@
   "engines": {
     "node": ">=24"
   },
-  "scripts": {
-    "build": "yarn && yarn lint && rm -rf client/dist && NODE_ENV=production webpack --mode production --bail --progress",
-    "dev": "NODE_ENV=development webpack --progress",
-    "watch": "NODE_ENV=development webpack --watch --progress",
-    "lint": "stylelint client/src"
-  },
   "browserslist": [
     "defaults"
   ],

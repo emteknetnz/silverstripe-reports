@@ -1,7 +1,11 @@
 /* global jQuery */
 (function ($) {
   // The admin URL from the CMS client config, so requests don't rely on a <base> tag
-  const getAdminUrl = () => ((window.ss && window.ss.config && window.ss.config.adminUrl) || 'admin/').replace(/\/$/, '');
+  const getAdminUrl = () =>
+    (
+      (window.ss && window.ss.config && window.ss.config.adminUrl) ||
+      'admin/'
+    ).replace(/\/$/, '');
 
   // eslint-disable-next-line no-shadow
   $.entwine('ss', ($) => {
@@ -39,7 +43,7 @@
           },
           error() {
             self.buttonReset();
-          }
+          },
         });
       },
 
@@ -68,12 +72,15 @@
         $button.attr('disabled', true);
 
         if ($button.is('button')) {
-          $button.append($(
-            '<div class="btn__loading-icon">' +
-              '<span class="btn__circle btn__circle--1" />' +
-              '<span class="btn__circle btn__circle--2" />' +
-              '<span class="btn__circle btn__circle--3" />' +
-            '</div>'));
+          $button.append(
+            $(
+              '<div class="btn__loading-icon">' +
+                '<span class="btn__circle btn__circle--1" />' +
+                '<span class="btn__circle btn__circle--2" />' +
+                '<span class="btn__circle btn__circle--3" />' +
+                '</div>',
+            ),
+          );
 
           $button.css(`${$button.outerWidth()}px`);
         }
@@ -114,11 +121,18 @@
             // If complete status
             if (data.Status === 'Completed') {
               if (self.getReloadContent()) {
-                $('.cms-container').loadPanel(document.location.href, null, {}, true, false);
+                $('.cms-container').loadPanel(
+                  document.location.href,
+                  null,
+                  {},
+                  true,
+                  false,
+                );
                 self.setReloadContent(false);
               }
-              $('.external-links-report__report-progress')
-                .text(`Report finished ${completed}/${total}`);
+              $('.external-links-report__report-progress').text(
+                `Report finished ${completed}/${total}`,
+              );
 
               self.buttonReset();
               return;
@@ -127,8 +141,9 @@
             // If incomplete update status
             if (completed < total) {
               const percent = (completed / total) * 100;
-              $('.external-links-report__report-progress')
-                .text(`Running report  ${completed}/${total} (${percent.toFixed(2)}%)`);
+              $('.external-links-report__report-progress').text(
+                `Running report  ${completed}/${total} (${percent.toFixed(2)}%)`,
+              );
             }
 
             // Ensure the regular poll method is run
@@ -137,15 +152,17 @@
               clearTimeout(self.getPollTimeout());
             }
 
-            self.setPollTimeout(setTimeout(() => {
-              $('.external-links-report__create-report').poll();
-            }, 1000));
+            self.setPollTimeout(
+              setTimeout(() => {
+                $('.external-links-report__create-report').poll();
+              }, 1000),
+            );
           },
           error() {
             self.buttonReset();
-          }
+          },
         });
-      }
+      },
     });
   });
-}(jQuery));
+})(jQuery);
