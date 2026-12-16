@@ -1,0 +1,12 @@
+---
+Name: reports-api
+---
+SilverStripe\Admin\Api\ApiController:
+  resource_handlers:
+    - module: reports
+      name: reports
+      handler: SilverStripe\Reports\Api\ReportHandler
+SilverStripe\Admin\Api\MenuBuilder:
+  section_resources:
+    SilverStripe\Reports\ReportAdmin:
+      - reports/reports
