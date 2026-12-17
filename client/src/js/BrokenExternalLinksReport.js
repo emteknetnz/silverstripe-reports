@@ -2,10 +2,7 @@
 (function ($) {
   // The admin URL from the CMS client config, so requests don't rely on a <base> tag
   const getAdminUrl = () =>
-    (
-      (window.ss && window.ss.config && window.ss.config.adminUrl) ||
-      'admin/'
-    ).replace(/\/$/, '');
+    ((window.ss && window.ss.config && window.ss.config.adminUrl) || 'admin/').replace(/\/$/, '');
 
   // eslint-disable-next-line no-shadow
   $.entwine('ss', ($) => {
@@ -29,9 +26,7 @@
       start() {
         const self = this;
         // initiate a new job
-        $('.external-links-report__report-progress')
-          .empty()
-          .text('Running report 0%');
+        $('.external-links-report__report-progress').empty().text('Running report 0%');
 
         $.ajax({
           url: `${getAdminUrl()}/externallinks/start`,
@@ -121,13 +116,7 @@
             // If complete status
             if (data.Status === 'Completed') {
               if (self.getReloadContent()) {
-                $('.cms-container').loadPanel(
-                  document.location.href,
-                  null,
-                  {},
-                  true,
-                  false,
-                );
+                $('.cms-container').loadPanel(document.location.href, null, {}, true, false);
                 self.setReloadContent(false);
               }
               $('.external-links-report__report-progress').text(
